@@ -360,12 +360,24 @@
   "}" @punctuation.special)
 
 ; Arch/OS tag values: BuildArch: noarch, ExclusiveArch: x86_64 aarch64
+; (in the main preamble and under %package)
 ((preamble_tag
   (dependency_tag) @_tag
   value: (word) @attribute)
   (#match? @_tag "(?i)^(BuildArch|BuildArchitectures|ExcludeArch|ExclusiveArch|ExcludeOS|ExclusiveOS):$"))
 
 ((preamble_tag
+  (dependency_tag) @_tag
+  value: (concatenation
+    (word) @attribute))
+  (#match? @_tag "(?i)^(BuildArch|BuildArchitectures|ExcludeArch|ExclusiveArch|ExcludeOS|ExclusiveOS):$"))
+
+((package_tag
+  (dependency_tag) @_tag
+  value: (word) @attribute)
+  (#match? @_tag "(?i)^(BuildArch|BuildArchitectures|ExcludeArch|ExclusiveArch|ExcludeOS|ExclusiveOS):$"))
+
+((package_tag
   (dependency_tag) @_tag
   value: (concatenation
     (word) @attribute))

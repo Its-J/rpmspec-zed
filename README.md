@@ -14,24 +14,6 @@ Extension that improves RedHat Package Manager .spec file support in Zed
    - after changing anything hit `Rebuild` in the extensions panel
    - if rebuild says the grammar dir "is not a git clone", delete `grammars/` and rebuild
 
-### Prebuilt (no building)
-1. on a machine with it installed as a dev extension, copy this into a folder named `terra_rpmspec`
-   ```
-   terra_rpmspec/
-   ├── extension.toml
-   ├── extension.wasm
-   ├── languages/
-   └── grammars/
-       ├── rpmspec.wasm
-       └── rpmbash.wasm
-   ```
-2. put that folder in zeds installed extensions folder `~/.local/share/zed/extensions/installed/`
-3. restart zed
-
-## Known Issues
-- [ ] globs in scriptlets like `rm -f *.la` color the whole word, not just the `*`, tree-sitter-bash has no glob node
-- [ ] change the extension id to rpmspec before contributing to zed registry
-
 ## Credits
 - the grammars come from [tree-sitter-rpmspec](https://gitlab.com/cryptomilk/tree-sitter-rpmspec) by Andreas Schneider ([cryptomilk](https://gitlab.com/cryptomilk))
   - this extension uses [my fork](https://gitlab.com/J-GitHubAcc/tree-sitter-rpmspec) with grammar fixes
