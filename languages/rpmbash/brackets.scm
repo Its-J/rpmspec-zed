@@ -1,5 +1,3 @@
-; Bracket pairs for matching and jumping between brackets in scriptlets
-
 ("(" @open ")" @close)
 ("[" @open "]" @close)
 ("{" @open "}" @close)
@@ -14,12 +12,10 @@
 ("<(" @open ")" @close)
 (">(" @open ")" @close)
 
-; RPM macros inside scriptlets: %{name}
 (rpm_macro_expansion
   "%{" @open
   "}" @close)
 
-; Keyword blocks
 (if_statement
   "if" @open
   "fi" @close)

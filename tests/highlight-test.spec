@@ -19,6 +19,12 @@
 %define multi_line \
     first line \
     second line
+%define body_conditional \
+%if 0%{?fedora} \
+    fedora \
+%else \
+    other \
+%endif
 %define lua_params(a:) %{lua: print(opt.a or "") print(arg[1] or "")}
 %define literal_macro<l> %mymacro
 %define oneshot_macro<o> %(date +%%s)
@@ -171,7 +177,6 @@ Summary(de):    Testspezifikation für Hervorhebung
 Group(de):      Entwicklung/Werkzeuge
 SourceLicense:  MIT
 DistTag:        terra
-DistURL:        https://terra.fyralabs.com
 Icon:           highlight-test.xpm
 TranslationUrl: https://translate.example.org/projects/highlight-test
 UpstreamReleases: https://github.com/Its-J/rpmspec-zed/releases
@@ -204,7 +209,6 @@ Patch100:       https://example.org/patches/upstream-%{version}.patch
 Patch:          unnumbered.patch
 NoPatch:        100
 
-BuildRequires(pre): example
 
 BuildRequires:  gcc, gcc-c++, git-core
 buildrequires:  make
@@ -255,13 +259,9 @@ Requires(preuntrans):  coreutils
 Requires(postuntrans): coreutils
 Requires(meta):        %{name}-data
 Requires(verify):      coreutils
-Requires(rpmlib):      rpmlib(CompressedFileNames) <= 3.0.4-1
 Requires(pre, post):   shadow-utils
 BuildPrereq:    autoconf
 Prereq:         coreutils
-PreReq(post):          systemd
-Prereq(pre,post):      coreutils
-BuildPreReq(pre):      autoconf
 OrderWithRequires(post): firewalld
 OrderWithRequires(post,postun): firewalld
 OrderWithRequires: firewalld
@@ -505,6 +505,10 @@ glib-compile-schemas %{_datadir}/glib-2.0/schemas &>/dev/null || :
 %{_bindir}/%{name}
 %dir %{_sysconfdir}/%{name}
 %config(noreplace) %{_sysconfdir}/%{name}/%{name}.conf
+%config %{_sysconfdir}/%{name}/plain.conf
+%config(missingok) %{_sysconfdir}/%{name}/optional.conf
+%config(missingok,noreplace) %{_sysconfdir}/%{name}/both.conf
+%config(noreplace) %attr(0640, root, root) %{_sysconfdir}/%{name}/secret.conf
 %attr(0750, %{name}, %{name}) %dir %{_localstatedir}/lib/%{name}
 %verify(not md5 size mtime) %{_localstatedir}/lib/%{name}/state
 %ghost %attr(0600, root, root) %{_rundir}/%{name}.pid
@@ -533,10 +537,6 @@ glib-compile-schemas %{_datadir}/glib-2.0/schemas &>/dev/null || :
 
 %files doc
 %doc docs/*.html
-
-%if_enabled docs
-%{_datadir}/%{name}/if-enabled-docs/
-%endif
 
 %changelog
 * Thu Oct 29 2026 Its-J <jonah@fyralabs.com> - 2:1.27.0-1

@@ -1,15 +1,10 @@
-; Outline: shown in the outline panel and used for symbol search
-;
-; @item is the whole entry, @name the searchable label, @context extra text
-; shown next to it (both in source order)
+; @name is the searchable label, @context extra text shown next to it
 
-; Package name
 ((preamble_tag
   (tag) @context
   value: (_) @name) @item
   (#match? @context "(?i)^name:$"))
 
-; Macro definitions: %global name, %define name(opts)
 (macro_definition
   [
     "define"
@@ -17,8 +12,7 @@
   ] @context
   name: (_)+ @name) @item
 
-; Subpackages and their sections: %package devel, %description -n python3-foo
-; A name like python3-%{name} is several name: fields, so all of them are captured
+; python3-%{name} is several name: fields, so capture all of them
 (package
   "%package" @name
   "-n"? @context
@@ -108,11 +102,8 @@
   type: _ @name
   paths: (file_trigger_paths)? @context) @item
 
-; Changelog, with each entry nested under it by date and version
 (changelog
   "%changelog" @name) @item
 
 (changelog_entry
-  (changelog_header
-    date: (changelog_date) @name
-    version: (changelog_version)? @context)) @item
+  (string_content) @name) @item

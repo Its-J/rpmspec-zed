@@ -16,7 +16,6 @@ Extension that improves RedHat Package Manager .spec file support in Zed
 
 ## Credits
 - the grammars come from [tree-sitter-rpmspec](https://gitlab.com/cryptomilk/tree-sitter-rpmspec) by Andreas Schneider ([cryptomilk](https://gitlab.com/cryptomilk))
-  - this extension uses [my fork](https://gitlab.com/J-GitHubAcc/tree-sitter-rpmspec) with grammar fixes
   - `languages/rpmspec/highlights.scm` and `injections.scm` started as copies of its queries
 - `src/lib.rs` (the language server setup) is based on [zed-rpmspec-language](https://github.com/mtorromeo/zed-rpmspec-language) by Massimiliano Torromeo
 - `languages/rpmbash/highlights.scm` is based on [tree-sitter-bash](https://github.com/tree-sitter/tree-sitter-bash)s queries

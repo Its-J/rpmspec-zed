@@ -1,15 +1,7 @@
-; Syntax highlighting queries for tree-sitter-rpmbash
+; Based on tree-sitter-bash's queries/highlights.scm (MIT)
 ;
-; rpmbash is tree-sitter-bash plus RPM macro nodes. It is only used as an
-; injection for scriptlet bodies in RPM spec files, so it is hidden from the
-; language picker.
-;
-; Based on tree-sitter-bash's queries/highlights.scm (MIT), using capture names
-; from Zed's themes.
-;
-; RPM macros (%{name}, %name) and conditionals (%if/%endif) are deliberately not
-; captured here: the parent rpmspec layer already highlights them, and leaving
-; them uncaptured lets those highlights show through.
+; RPM macros and conditionals are left uncaptured so the rpmspec layer's
+; highlights show through.
 
 ; =============================================================================
 ; LITERALS
@@ -163,8 +155,7 @@
   "]]"
 ] @punctuation.bracket
 
-; Braces are listed per node so the "}" closing an RPM %{macro} stays
-; uncaptured and keeps rpmspec's highlight.
+; Per node, so the "}" of an RPM %{macro} keeps rpmspec's highlight
 (compound_statement
   [
     "{"
@@ -177,7 +168,6 @@
     "}"
   ] @punctuation.bracket)
 
-; Glob patterns: *.la, docs/*.md (tree-sitter-bash has no glob node, so the
-; whole word gets the color)
+; Globs: *.la (no glob node, so the whole word is colored)
 ((word) @string.regex
   (#match? @string.regex "[*?]"))

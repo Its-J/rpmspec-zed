@@ -13,9 +13,7 @@ brackets = [
     { start = "'", end = "'", close = true, newline = false },
 ]
 
-# Indent after `then`, `do` and `else` (~90% of Fedora specs do).
-# else/elif always outdent one level: until the closing fi is typed the
-# if is a parse error, so it can't be matched as a block.
+# else/elif always outdent: the if doesn't parse until fi is typed
 increase_indent_pattern = '^[^#]*\b(then|do)\s*$|^\s*else\s*$'
 decrease_indent_pattern = '^\s*(elif|else)\b'
 decrease_indent_patterns = [

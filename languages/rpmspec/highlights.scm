@@ -49,8 +49,7 @@
 (path_dependency) @string.special.path
 
 ; Qualified dependencies: perl(Carp), pkgconfig(glib-2.0)
-; LOCAL CHANGE: qualifier content (glib-2.0 in pkgconfig(glib-2.0)) is left
-; uncolored, upstream tagged it @variable.parameter
+; LOCAL CHANGE: qualifier content is left uncolored (upstream: @variable.parameter)
 (qualified_dependency
   name: (_) @function)
 
@@ -188,6 +187,9 @@
   "%missingok"
   "%readme"
 ] @keyword.type
+
+; %config options: noreplace, missingok
+(config_option) @variable.parameter
 
 ; =============================================================================
 ; CHANGELOG
@@ -348,7 +350,7 @@
 ; LOCAL ADDITIONS (not in upstream tree-sitter-rpmspec)
 ; =============================================================================
 
-; %{with foo} / %{defined foo} inside %if parse as operators, not macro_expansion
+; %{with foo} / %{defined foo} inside %if
 (with_operator
   "%{" @punctuation.special
   (identifier) @constant.macro
@@ -360,7 +362,6 @@
   "}" @punctuation.special)
 
 ; Arch/OS tag values: BuildArch: noarch, ExclusiveArch: x86_64 aarch64
-; (in the main preamble and under %package)
 ((preamble_tag
   (dependency_tag) @_tag
   value: (word) @attribute)
@@ -383,8 +384,7 @@
     (word) @attribute))
   (#match? @_tag "(?i)^(BuildArch|BuildArchitectures|ExcludeArch|ExclusiveArch|ExcludeOS|ExclusiveOS):$"))
 
-; Versioned dependency names: Provides: %{name}-compat = %{version}-%{release}
-; (the name: field doesn't match the word here, so it's left off)
+; Versioned dependency names: Provides: foo-compat = %{version}
 (version_dependency
   (word) @namespace @module)
 
@@ -398,21 +398,13 @@
     ")"
   ] @punctuation.bracket)
 
-; Emails in Packager: and changelog headers: <john at example.com>
-; The brackets are colored like macro punctuation, the address stays plain
-; (needs the grammar fork, upstream has no email node)
-(email
-  "<" @punctuation.special
-  ">" @punctuation.special)
-
-; VCS values: VCS: git:https://github.com/... (the grammar parses them as words)
+; VCS: git:https://...
 ((preamble_tag
   (tag) @_tag
   value: (word) @string.special.url)
   (#match? @_tag "(?i)^vcs:$"))
 
-; The % of the prep macros (%setup, %autosetup, %patch, %autopatch), upstream
-; only colors their name and options
+; The % of %setup, %autosetup, %patch and %autopatch
 (setup_macro
   "%" @punctuation.special)
 
@@ -425,29 +417,15 @@
 (autopatch_macro
   "%" @punctuation.special)
 
-; Changelog entry headers: * Wed Oct 28 2026 Name <email> - 2:1.0-1
-; (needs the grammar fork, upstream keeps the whole header as one string)
 (changelog_entry
   "*" @punctuation.special)
 
-(changelog_date) @constant
-
-; The "-" before the version is colored like the version
-(changelog_header
-  "-" @number)
-
-(changelog_version) @number
-
-; Glob wildcards in %files paths: *, ?, [abc] (needs the grammar fork)
-(glob) @string.regex
-
-; The % of brace-less option references in parametric macros: %-f, %-f*
+; %-f, %-f*
 (macro_simple_expansion
   "%" @punctuation.special
   (macro_option))
 
-; Inline %{dnl ...} comments: RPM drops everything inside, so grey all of it.
-; These come last so they win over the macro colors above
+; %{dnl ...} comments, last so they win over the macro colors
 ((builtin) @comment
   (#eq? @comment "dnl"))
 
@@ -473,6 +451,3 @@
     (_
       _ @comment)))
   (#eq? @_dnl "dnl"))
-
-; The modifier in %define name<l> / name<o> (rpm >= 6.1)
-(macro_modifier) @attribute

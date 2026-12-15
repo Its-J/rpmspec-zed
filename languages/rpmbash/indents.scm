@@ -1,5 +1,4 @@
-; Shell blocks in scriptlets. if/then, for/while/do and else are handled by
-; the patterns in config.toml, these captures let fi/done find their block.
+; config.toml handles the indent, these let fi/done find their block
 (_
   "{"
   "}" @end) @indent

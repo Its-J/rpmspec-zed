@@ -1,6 +1,3 @@
-; Backslash continuations in scriptlets:
-;   %configure \
-;     --some-flag \
-;    ^ Automatically Indent here
+; Indent after a backslash continuation in scriptlets
 (script_line
   (line_continuation)) @indent
