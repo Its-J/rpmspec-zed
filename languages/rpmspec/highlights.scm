@@ -16,7 +16,7 @@
 [
   (tag)
   (dependency_tag)
-] @type.definition
+] @keyword
 
 ; Dependency tag qualifier (e.g., post in Requires(post):)
 (qualifier) @attribute.builtin
@@ -63,6 +63,8 @@
 (qualified_dependency
   name: (_) @namespace @module)
 (dependency
+  (word) @namespace @module)
+(version_dependency
   (word) @namespace @module)
 
 ; Source tag file paths
@@ -150,6 +152,13 @@
 ; Prep macros (%setup, %autosetup, %patch, %autopatch)
 ; -----------------------------------------------------------------------------
 
+[
+  (setup_macro "%" @punctuation.special)
+  (autosetup_macro "%" @punctuation.special)
+  (autopatch_macro "%" @punctuation.special)
+  (patch_macro "%" @punctuation.special)
+]
+
 ; All prep macros use macro_option for their options via argument: field
 [
   (setup_macro argument: (macro_option) @variable.parameter)
@@ -232,6 +241,11 @@
   "%" @punctuation.special
   (special_macro) @constant.macro)
 
+; Option references in parametric macro bodies: %-f, %-f*
+(macro_simple_expansion
+  "%" @punctuation.special
+  (macro_option))
+
 ; -----------------------------------------------------------------------------
 ; Parametric macro expansion (%name [options] [arguments])
 ; -----------------------------------------------------------------------------
@@ -313,6 +327,18 @@
   "undefined"
 ] @keyword.operator
 
+; %{with foo}, %{defined foo}
+[
+  (with_operator
+    "%{" @punctuation.special
+    (identifier) @constant.macro
+    "}" @punctuation.special)
+  (defined_operator
+    "%{" @punctuation.special
+    (identifier) @constant.macro
+    "}" @punctuation.special)
+]
+
 ; =============================================================================
 ; LITERALS AND OPERATORS
 ; =============================================================================
@@ -330,6 +356,20 @@
 
 ; Comments
 (comment) @comment
+
+; Inline %{dnl ...} comments
+((builtin) @comment
+  (#eq? @comment "dnl"))
+
+((macro_expansion
+  "%{" @comment
+  (builtin) @_dnl)
+  (#eq? @_dnl "dnl"))
+
+((macro_expansion
+  (builtin) @_dnl
+  _ @comment)
+  (#eq? @_dnl "dnl"))
 
 ; Comparison and logical operators
 [
@@ -349,17 +389,6 @@
 ; =============================================================================
 ; LOCAL ADDITIONS (not in upstream tree-sitter-rpmspec)
 ; =============================================================================
-
-; %{with foo} / %{defined foo} inside %if
-(with_operator
-  "%{" @punctuation.special
-  (identifier) @constant.macro
-  "}" @punctuation.special)
-
-(defined_operator
-  "%{" @punctuation.special
-  (identifier) @constant.macro
-  "}" @punctuation.special)
 
 ; Arch/OS tag values: BuildArch: noarch, ExclusiveArch: x86_64 aarch64
 ((preamble_tag
@@ -384,12 +413,17 @@
     (word) @attribute))
   (#match? @_tag "(?i)^(BuildArch|BuildArchitectures|ExcludeArch|ExclusiveArch|ExcludeOS|ExclusiveOS):$"))
 
-; Versioned dependency names: Provides: foo-compat = %{version}
-(version_dependency
-  (word) @namespace @module)
-
-; SPDX license expressions: MIT AND (Apache-2.0 OR BSD-3-Clause)
-((word) @keyword.operator
+; SPDX operators in License: and SourceLicense:, up to two levels of parentheses
+((_
+  (tag) @_tag
+  value: [
+    (_ (word) @keyword.operator)
+    (_ (_ (word) @keyword.operator))
+    (_ (_ (_ (word) @keyword.operator)))
+    (_ (_ (_ (_ (word) @keyword.operator))))
+    (_ (_ (_ (_ (_ (word) @keyword.operator)))))
+  ])
+  (#match? @_tag "(?i)^(Source)?License:$")
   (#match? @keyword.operator "^(AND|OR|WITH)$"))
 
 (parenthesized_expression
@@ -404,41 +438,10 @@
   value: (word) @string.special.url)
   (#match? @_tag "(?i)^vcs:$"))
 
-; The % of %setup, %autosetup, %patch and %autopatch
-(setup_macro
-  "%" @punctuation.special)
-
-(autosetup_macro
-  "%" @punctuation.special)
-
-(patch_macro
-  "%" @punctuation.special)
-
-(autopatch_macro
-  "%" @punctuation.special)
-
 (changelog_entry
   "*" @punctuation.special)
 
-; %-f, %-f*
-(macro_simple_expansion
-  "%" @punctuation.special
-  (macro_option))
-
-; %{dnl ...} comments, last so they win over the macro colors
-((builtin) @comment
-  (#eq? @comment "dnl"))
-
-((macro_expansion
-  "%{" @comment
-  (builtin) @_dnl)
-  (#eq? @_dnl "dnl"))
-
-((macro_expansion
-  (builtin) @_dnl
-  _ @comment)
-  (#eq? @_dnl "dnl"))
-
+; Nested %{dnl ...} text, last so it wins over the macro colors
 ((macro_expansion
   (builtin) @_dnl
   (_

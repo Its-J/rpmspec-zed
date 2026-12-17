@@ -8,12 +8,12 @@ repository = "https://github.com/Its-J/rpmspec-zed"
 
 [grammars.rpmspec]
 repository = "https://gitlab.com/cryptomilk/tree-sitter-rpmspec"
-commit = "c8028586fdb2f1adce485a32b630159747828a2f"
+commit = "abe3c42e7d031c4005bd9514b771b72dc1e8f7ae"
 path = "rpmspec"
 
 [grammars.rpmbash]
 repository = "https://gitlab.com/cryptomilk/tree-sitter-rpmspec"
-commit = "c8028586fdb2f1adce485a32b630159747828a2f"
+commit = "abe3c42e7d031c4005bd9514b771b72dc1e8f7ae"
 path = "rpmbash"
 
 # rpm-spec-language-server, install it separately (rpm_lsp_server on PATH)
